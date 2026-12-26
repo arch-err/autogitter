@@ -16,11 +16,11 @@ import (
 
 var (
 	// Styles for diff display
-	AddedStyle   = lipgloss.NewStyle().Foreground(lipgloss.Color("#04B575"))
-	RemovedStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("#FF5555"))
+	AddedStyle     = lipgloss.NewStyle().Foreground(lipgloss.Color("#04B575"))
+	RemovedStyle   = lipgloss.NewStyle().Foreground(lipgloss.Color("#FF5555"))
 	UnchangedStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("#ABABAB"))
-	HeaderStyle  = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#7D56F4"))
-	SourceStyle  = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#04B575"))
+	HeaderStyle    = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#7D56F4"))
+	SourceStyle    = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#04B575"))
 )
 
 var Logger *log.Logger

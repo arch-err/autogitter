@@ -190,4 +190,3 @@ func (g *GitHubConnector) fetchRepoPage(ctx context.Context, url string) ([]stri
 
 	return repos, hasMore, nil
 }
-

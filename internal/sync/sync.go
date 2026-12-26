@@ -43,11 +43,11 @@ type SyncResult struct {
 }
 
 type RepoStatus struct {
-	Name       string
-	FullName   string
-	LocalPath  string
-	Status     ui.DiffStatus
-	InConfig   bool
+	Name        string
+	FullName    string
+	LocalPath   string
+	Status      ui.DiffStatus
+	InConfig    bool
 	ExistsLocal bool
 }
 

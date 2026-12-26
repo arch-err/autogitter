@@ -45,9 +45,9 @@ func main() {
 }
 
 var rootCmd = &cobra.Command{
-	Use:     "ag",
-	Short:   "Autogitter - Git repository synchronization tool",
-	Long:    `Autogitter (ag) is a tool to synchronize git repositories based on a configuration file.`,
+	Use:   "ag",
+	Short: "Autogitter - Git repository synchronization tool",
+	Long:  `Autogitter (ag) is a tool to synchronize git repositories based on a configuration file.`,
 	PersistentPreRun: func(cmd *cobra.Command, args []string) {
 		ui.SetDebug(debugFlag)
 	},

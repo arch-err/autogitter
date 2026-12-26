@@ -31,7 +31,14 @@ jobs:
           tar -xzf /tmp/source.tar.gz --strip-components=1
 
       - name: Check formatting
-        run: test -z "$(gofmt -l .)"
+        run: |
+          set -eu
+          unformatted=$(find . -name '*.go' -not -path './vendor/*' -print0 |
+            xargs -0 gofmt -l)
+          test -z "$unformatted" || {
+            printf 'Run gofmt on:\n%s\n' "$unformatted"
+            exit 1
+          }
 
       - name: Vet
         env:
