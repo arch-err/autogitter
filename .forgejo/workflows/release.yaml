@@ -1,0 +1,87 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  release:
+    runs-on: k8s
+    container:
+      image: docker.io/library/golang:1.24-bookworm
+    timeout-minutes: 20
+    steps:
+      - name: Fetch the exact revision
+        env:
+          TOKEN: ${{ secrets.FORGEJO_TOKEN }}
+          REVISION: ${{ forgejo.sha }}
+          REPOSITORY: ${{ forgejo.repository }}
+        run: |
+          set -eu
+          printf 'header = "Authorization: token %s"\n' "$TOKEN" |
+            curl --config - -fsS \
+              "$FORGEJO_API_URL/repos/$REPOSITORY/archive/$REVISION.tar.gz" \
+              -o /tmp/source.tar.gz
+          tar -xzf /tmp/source.tar.gz --strip-components=1
+
+      - name: Build release assets
+        env:
+          CGO_ENABLED: "0"
+          VERSION: ${{ forgejo.ref_name }}
+        run: |
+          set -eu
+          echo "$VERSION" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'
+          mkdir -p build
+          for target in \
+            linux/amd64 \
+            linux/arm64 \
+            darwin/amd64 \
+            darwin/arm64 \
+            windows/amd64
+          do
+            os=${target%/*}
+            arch=${target#*/}
+            output="build/ag-$os-$arch"
+            if [ "$os" = windows ]; then
+              output="$output.exe"
+            fi
+            GOOS=$os GOARCH=$arch go build \
+              -trimpath \
+              -buildvcs=false \
+              -ldflags="-s -w -X main.version=$VERSION" \
+              -o "$output" \
+              ./cmd/ag
+          done
+          (cd build && sha256sum ag-* > checksums.txt)
+
+      - name: Publish Forgejo release
+        env:
+          TOKEN: ${{ secrets.FORGEJO_TOKEN }}
+          REPOSITORY: ${{ forgejo.repository }}
+          VERSION: ${{ forgejo.ref_name }}
+        run: |
+          set -eu
+          api="$FORGEJO_API_URL/repos/$REPOSITORY/releases"
+          request() {
+            printf 'header = "Authorization: token %s"\n' "$TOKEN" |
+              curl --config - -fsS "$@"
+          }
+
+          release=$(request \
+            -H 'Content-Type: application/json' \
+            -d "{\"tag_name\":\"$VERSION\",\"name\":\"$VERSION\",\"draft\":true,\"body\":\"Autogitter $VERSION release binaries. Verify downloads with checksums.txt.\"}" \
+            "$api")
+          release_id=$(printf '%s' "$release" |
+            grep -oE '"id":[0-9]+' | head -1 | cut -d: -f2)
+          test -n "$release_id"
+
+          for asset in build/ag-* build/checksums.txt; do
+            request -F "attachment=@$asset" "$api/$release_id/assets" >/dev/null
+          done
+
+          request \
+            -X PATCH \
+            -H 'Content-Type: application/json' \
+            -d '{"draft":false}' \
+            "$api/$release_id" >/dev/null
