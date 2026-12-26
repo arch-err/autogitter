@@ -46,6 +46,16 @@
 
 ## Installation
 
+### Nix (Linux x86_64 and aarch64)
+
+With flakes enabled and SSH access to Forgejo, run Autogitter directly
+
+```sh
+nix run git+ssh://git@git.3rr.dev/arch-err/autogitter.git -- --help
+```
+
+From a checkout, use `nix build` for `./result/bin/ag` or `nix develop` for Go and Task.
+
 ### From Releases (Recommended)
 
 Download the latest binary from the [releases page](https://github.com/arch-err/autogitter/releases).
